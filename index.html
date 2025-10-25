@@ -1,0 +1,840 @@
+<!-- === MINI GAMES HUB DELUXE by Bnjam1 === -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mini Games Hub Deluxe</title>
+
+<!-- Icône Apple minimaliste -->
+<link rel="icon" href="data:image/svg+xml,
+<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512'>
+  <rect width='512' height='512' rx='120' fill='white'/>
+  <circle cx='256' cy='256' r='120' fill='%23d1d1d1'/>
+  <text x='50%' y='57%' text-anchor='middle' font-size='200' fill='white'
+  font-family='SF Pro, Arial'>🎮</text>
+</svg>">
+
+<style>
+:root {
+  --bg-light:#f5f5f7;
+  --bg-dark:#0d0d0e;
+  --text-light:#222;
+  --text-dark:#f1f1f1;
+  --glass-light:rgba(255,255,255,0.6);
+  --glass-dark:rgba(40,40,40,0.55);
+  --accent:#007aff;
+}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;
+  background:var(--bg-light);
+  color:var(--text-light);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  overflow:hidden;
+  transition:background .3s ease,color .3s ease;
+}
+@media(prefers-color-scheme:dark){
+  body{background:var(--bg-dark);color:var(--text-dark);}
+}
+
+.app{
+  backdrop-filter:blur(25px)saturate(180%);
+  -webkit-backdrop-filter:blur(25px)saturate(180%);
+  background-color:var(--glass-light);
+  border-radius:30px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.12);
+  width:90%;max-width:420px;padding:25px;
+  text-align:center;position:relative;
+}
+@media(prefers-color-scheme:dark){
+  .app{background-color:var(--glass-dark);}
+}
+h1{font-weight:600;margin:0 0 20px;font-size:1.6rem;}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-top:10px;}
+.btn{
+  border:none;border-radius:20px;padding:20px;
+  font-size:15px;font-weight:500;cursor:pointer;
+  backdrop-filter:blur(10px);
+  background:rgba(255,255,255,0.55);
+  transition:all .2s ease;box-shadow:0 2px 8px rgba(0,0,0,0.05);
+}
+.btn:hover{transform:scale(1.04);}
+@media(prefers-color-scheme:dark){.btn{background:rgba(60,60,60,0.6);color:#fff;}}
+#settingsIcon{
+  position:absolute;top:20px;right:20px;
+  font-size:22px;cursor:pointer;opacity:.8;
+}
+#scoreGlobal{
+  margin-top:15px;font-weight:600;font-size:1rem;color:var(--accent);
+}
+
+.modal{
+  position:fixed;inset:0;display:none;
+  justify-content:center;align-items:center;
+  backdrop-filter:blur(12px);background:rgba(0,0,0,0.25);
+  animation:fadeIn .3s ease;
+  z-index:100;
+}
+.modal-content{
+  background:white;border-radius:25px;padding:20px;
+  width:90%;max-width:420px;
+  animation:zoomIn .3s ease;position:relative;
+}
+@media(prefers-color-scheme:dark){
+  .modal-content{background:#1e1e1e;color:#eee;}
+}
+.close{
+  position:absolute;top:12px;right:12px;
+  background:none;border:none;font-size:18px;
+  cursor:pointer;color:inherit;
+}
+@keyframes zoomIn{from{transform:scale(.8);opacity:0;}to{transform:scale(1);opacity:1;}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+canvas{background:#f1f1f1;border-radius:15px;}
+@media(prefers-color-scheme:dark){canvas{background:#333;}}
+footer{margin-top:25px;font-size:13px;opacity:.7;}
+.switch{
+  position:relative;display:inline-block;width:46px;height:24px;
+}
+.switch input{opacity:0;width:0;height:0;}
+.slider{
+  position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;
+  background:#ccc;transition:.4s;border-radius:24px;
+}
+.slider:before{
+  position:absolute;content:"";height:18px;width:18px;
+  left:3px;bottom:3px;background:white;transition:.4s;border-radius:50%;
+}
+input:checked+.slider{background:var(--accent);}
+input:checked+.slider:before{transform:translateX(22px);}
+</style>
+</head>
+
+<body>
+  <div class="app">
+    <h1>Mini Games Hub</h1>
+    <div id="settingsIcon" onclick="openSettings()">⚙️</div>
+    <div id="scoreGlobal">Score global : 🏆 <span id="totalScore">0</span></div>
+
+    <div class="grid">
+      <button class="btn" onclick="openModal('pendu')">🎯 Pendu</button>
+      <button class="btn" onclick="openModal('quiz')">💡 Quiz</button>
+      <button class="btn" onclick="openModal('memory')">🧩 Memory</button>
+      <button class="btn" onclick="openModal('calcul')">🔢 Calcul</button>
+      <button class="btn" onclick="openModal('snake')">🐍 Snake</button>
+      <button class="btn" onclick="openModal('pfc')">🎲 P-F-C</button>
+      <button class="btn" onclick="openModal('cemantix')">🧠 Mot mystère</button>
+      <button class="btn" onclick="openModal('ajouter')">➕ Ajouter un mot</button>
+    </div>
+    <footer>Développé par <b>Bnjam1</b></footer>
+  </div>
+
+  <!-- Modale principale -->
+  <div id="modal" class="modal">
+    <div class="modal-content" id="modal-content">
+      <button class="close" onclick="closeModal()">✕</button>
+      <div id="game-area"></div>
+    </div>
+  </div>
+
+  <!-- Modale paramètres -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-content">
+      <button class="close" onclick="closeSettings()">✕</button>
+      <h2>⚙️ Paramètres</h2>
+      <label> Sons :
+        <label class="switch">
+          <input type="checkbox" id="soundToggle" checked>
+          <span class="slider"></span>
+        </label>
+      </label>
+      <br><br>
+      <button class="btn" onclick="resetScores()">Réinitialiser les scores</button>
+      <button class="btn" onclick="clearDictionary()">Vider le dictionnaire perso</button>
+    </div>
+  </div>
+
+<script>
+// === Début du code JavaScript global ===
+
+// --- Variables globales ---
+let totalScore = Number(localStorage.getItem("scoreGlobal")||0);
+let soundsEnabled = true;
+document.getElementById("totalScore").textContent = totalScore;
+
+// --- Sons (clic, bon, mauvais, victoire) ---
+const soundClick = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEA...");
+const soundGood  = new Audio("data:audio/wav;base64,UklGRkAAAABXQVZFZm10IBAAAAABAAEA...");
+const soundBad   = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEA...");
+const soundWin   = new Audio("data:audio/wav;base64,UklGRqQAAABXQVZFZm10IBAAAAABAAEA...");
+function playSound(snd){
+  if(soundsEnabled){ try{ snd.currentTime=0; snd.play(); }catch{} }
+}
+
+// --- Paramètres ---
+function openSettings(){
+  document.getElementById("settingsModal").style.display="flex";
+}
+function closeSettings(){
+  document.getElementById("settingsModal").style.display="none";
+}
+document.getElementById("soundToggle").onchange = e=>{
+  soundsEnabled = e.target.checked;
+};
+function resetScores(){
+  totalScore=0;
+  localStorage.setItem("scoreGlobal",0);
+  document.getElementById("totalScore").textContent=0;
+  alert("Scores remis à zéro !");
+}
+function clearDictionary(){
+  localStorage.removeItem("motsPerso");
+  alert("Dictionnaire personnel effacé !");
+}
+// === Gestion du dictionnaire ===
+let dictionnaireBase = [
+"maison","chat","chien","arbre","ordinateur","pluie","soleil","voiture",
+"livre","montagne","rivière","école","porte","fenêtre","forêt","musique",
+"jardin","fleur","route","mer","oiseau","pain","clé","table","ville",
+"campagne","lune","étoile","bouteille","chaise","lampe","montre","neige",
+"pomme","banane","poisson","cheval","balle","montgolfière","feuille",
+"crayon","papier","nuage","téléphone","miel","gâteau","fromage","tasse",
+"verre","lit","bureau","vêtement","chaussette","photo","film","thé","café",
+"pont","valise","avion","train","bus","vélo","montre","miroir","coussin",
+"rideau","journal","radio","brouillard","plage","ciel","montagne","feu",
+"cuisine","salon","chambre","mur","toit","porte","clé","banc","horloge",
+"souris","tortue","éléphant","lion","tigre","girafe","singe","renard",
+"lapin","ours","grenouille","abeille","papillon","fourmi","araignée",
+"escargot","serpent","requin","dauphin","baleine","crabe","pieuvre",
+"étoile de mer","coquillage","chocolat","sucre","sel","poivre","tomate",
+"carotte","poulet","riz","pâtes","pizza","sandwich","yaourt","fraise",
+"orange","citron","melon","cerise","abricot","miel","glace","bonbon",
+"tarte","biscuit","éclair","chocolatine","croissant","pain","moutarde",
+"voile","bateau","phare","port","île","cascade","lac","colline","désert",
+"volcan","arctique","océan","île","toundra","jungle","savane","prairie",
+"ferme","grange","champ","tracteur","moisson","épouvantail","épée",
+"bouclier","couronne","trône","livre","stylo","sac","lunettes","bague",
+"collier","bracelet","chaussure","bottes","pantalon","veste","manteau",
+"chapeau","écharpe","gant","parapluie","ballon","jouet","puzzle",
+"télévision","console","manette","robot","drone","appareil photo",
+"ordinateur portable","tablette","horloge","montre connectée","radio",
+"enceinte","casque","micro","batterie","guitare","piano","violon",
+"tambour","trompette","flûte","chant","voix","danse","sport","football",
+"tennis","basket","rugby","natation","course","ski","surf","randonnée",
+"musée","cinéma","théâtre","zoo","parc","restaurant","hôtel","bibliothèque",
+"hôpital","banque","poste","supermarché","marché","gare","aéroport",
+"station","rue","avenue","pont","tunnel","place","fontaine","statue",
+"tour","château","palais","cabane","mairie","temple","église","mosquée",
+"étoffe","tissu","papier peint","cahier","carte","plan","drapeau","signal",
+"bouton","clé USB","ordinateur","imprimante","scanner","clavier","souris",
+"programme","site","internet","email","message","réseau","serveur",
+"logiciel","application","données","mémoire","code","énergie","batterie",
+"électricité","lumière","ombre","couleur","temps","minute","seconde",
+"jour","semaine","mois","année","printemps","été","automne","hiver",
+"amour","joie","colère","peur","tristesse","surprise","espoir","rêve",
+"bonheur","fête","cadeau","anniversaire","noël","pâques","halloween",
+"vacances","voyage","souvenir","photo","musique","histoire","avenir"
+];
+let dictionnairePerso = JSON.parse(localStorage.getItem("motsPerso") || "[]");
+
+function getDictionnaire(){ return [...dictionnaireBase,...dictionnairePerso]; }
+function ajouterMotLocal(mot){
+  if(!mot||dictionnairePerso.includes(mot))return;
+  dictionnairePerso.push(mot);
+  localStorage.setItem("motsPerso",JSON.stringify(dictionnairePerso));
+}
+
+// === Gestion modales jeux ===
+const modal=document.getElementById("modal");
+const gameArea=document.getElementById("game-area");
+
+function openModal(game){
+  modal.style.display="flex"; playSound(soundClick);
+  switch(game){
+    case"pendu":penduGame();break;
+    case"quiz":quizGame();break;
+    case"memory":memoryGame();break;
+    case"calcul":calculGame();break;
+    case"snake":snakeGame();break;
+    case"pfc":pfcGame();break;
+    case"cemantix":cemantixGame();break;
+    case"ajouter":ajouterMotUI();break;
+  }
+}
+function closeModal(){ modal.style.display="none"; gameArea.innerHTML=""; }
+
+// === JEU DU PENDU ===
+function penduGame(){
+  const mots=getDictionnaire();
+  const niveaux={facile:8,moyen:6,difficile:4};
+  let difficulte="moyen";
+  let mot=mots[Math.floor(Math.random()*mots.length)].toUpperCase();
+  let essaisRestants=niveaux[difficulte];
+  let lettresTrouvees="_".repeat(mot.length).split("");
+
+  gameArea.innerHTML=`
+  <h2>🎯 Pendu</h2>
+  <label>Difficulté :
+    <select id='nivPendu'>
+      <option>facile</option><option selected>moyen</option><option>difficile</option>
+    </select>
+  </label><br><br>
+  <canvas id='penduCanvas' width='200' height='200'></canvas>
+  <p id='motAffiche'>${lettresTrouvees.join(" ")}</p>
+  <p>Essais : <span id='essais'>${essaisRestants}</span></p>
+  <div id='lettres'></div>`;
+  const c=document.getElementById("penduCanvas"),ctx=c.getContext("2d");
+
+  document.getElementById("nivPendu").onchange=e=>{
+    difficulte=e.target.value;
+    essaisRestants=niveaux[difficulte];
+    document.getElementById("essais").textContent=essaisRestants;
+  };
+
+  // dessin pendu
+  function drawStep(step){
+    ctx.lineWidth=3; ctx.strokeStyle="#333";
+    const s=[
+      ()=>{ctx.beginPath();ctx.moveTo(10,190);ctx.lineTo(190,190);ctx.stroke();},
+      ()=>{ctx.moveTo(50,190);ctx.lineTo(50,20);ctx.stroke();},
+      ()=>{ctx.lineTo(130,20);ctx.stroke();},
+      ()=>{ctx.lineTo(130,40);ctx.stroke();},
+      ()=>{ctx.beginPath();ctx.arc(130,55,15,0,Math.PI*2);ctx.stroke();},
+      ()=>{ctx.moveTo(130,70);ctx.lineTo(130,120);ctx.stroke();},
+      ()=>{ctx.moveTo(130,80);ctx.lineTo(110,100);ctx.stroke();},
+      ()=>{ctx.moveTo(130,80);ctx.lineTo(150,100);ctx.stroke();},
+      ()=>{ctx.moveTo(130,120);ctx.lineTo(110,150);ctx.stroke();},
+      ()=>{ctx.moveTo(130,120);ctx.lineTo(150,150);ctx.stroke();}
+    ];
+    if(s[step])s[step]();
+  }
+
+  const lettresDiv=document.getElementById("lettres");
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(l=>{
+    const b=document.createElement("button");
+    b.textContent=l;b.style.margin="3px";
+    b.onclick=()=>{
+      b.disabled=true;
+      if(mot.includes(l)){
+        playSound(soundGood);
+        for(let i=0;i<mot.length;i++)if(mot[i]==l)lettresTrouvees[i]=l;
+        document.getElementById("motAffiche").textContent=lettresTrouvees.join(" ");
+        if(!lettresTrouvees.includes("_")){
+          playSound(soundWin);
+          totalScore+=10;saveScore();alert("Bravo !");closeModal();
+        }
+      }else{
+        playSound(soundBad);
+        essaisRestants--;drawStep(10-essaisRestants);
+        document.getElementById("essais").textContent=essaisRestants;
+        if(essaisRestants<=0){alert("Perdu ! Le mot était "+mot);closeModal();}
+      }
+    };
+    lettresDiv.appendChild(b);
+  });
+}
+
+// === QUIZ ===
+function quizGame(){
+  const base=[
+{q:"Capitale de la France ?",r:"Paris"},
+{q:"Année de la Révolution française ?",r:"1789"},
+{q:"Combien de continents ?",r:"7"},
+{q:"Plus grand océan ?",r:"Pacifique"},
+{q:"Symbole chimique de l'eau ?",r:"H2O"},
+{q:"Sport avec un filet et un ballon ?",r:"Volleyball"},
+{q:"Langue parlée au Brésil ?",r:"Portugais"},
+{q:"Créateur d'iPhone ?",r:"Apple"},
+{q:"Animal emblème de l’Australie ?",r:"Kangourou"},
+{q:"Sommet le plus haut du monde ?",r:"Everest"},
+{q:"Capitale de l'Espagne ?",r:"Madrid"},
+{q:"Capitale de l'Italie ?",r:"Rome"},
+{q:"Capitale de l'Allemagne ?",r:"Berlin"},
+{q:"Capitale du Japon ?",r:"Tokyo"},
+{q:"Capitale du Canada ?",r:"Ottawa"},
+{q:"Combien font 9 x 7 ?",r:"63"},
+{q:"Combien de jours dans une année ?",r:"365"},
+{q:"Combien de mois ont 31 jours ?",r:"7"},
+{q:"Qui a peint la Joconde ?",r:"Léonard de Vinci"},
+{q:"Quelle planète est la plus proche du Soleil ?",r:"Mercure"},
+{q:"Quelle planète est surnommée la planète rouge ?",r:"Mars"},
+{q:"Combien de côtés a un carré ?",r:"4"},
+{q:"Combien de couleurs dans un arc-en-ciel ?",r:"7"},
+{q:"Qui a découvert l’Amérique ?",r:"Christophe Colomb"},
+{q:"Quelle est la monnaie du Royaume-Uni ?",r:"Livre sterling"},
+{q:"Quelle est la monnaie du Japon ?",r:"Yen"},
+{q:"Quelle est la langue officielle de la Chine ?",r:"Mandarin"},
+{q:"Combien de dents a un adulte ?",r:"32"},
+{q:"Quel est le métal des canettes de soda ?",r:"Aluminium"},
+{q:"Qui a inventé l’ampoule électrique ?",r:"Thomas Edison"},
+{q:"Combien d'états aux États-Unis ?",r:"50"},
+{q:"Combien de joueurs dans une équipe de football ?",r:"11"},
+{q:"Combien de joueurs dans une équipe de basketball ?",r:"5"},
+{q:"Combien de pattes a une araignée ?",r:"8"},
+{q:"Combien de pattes a un insecte ?",r:"6"},
+{q:"Quel est le plus grand mammifère ?",r:"Baleine bleue"},
+{q:"Quel est l’animal le plus rapide du monde ?",r:"Guépard"},
+{q:"Quel est l’animal symbole de la France ?",r:"Coq"},
+{q:"Quel est le pays des pyramides ?",r:"Égypte"},
+{q:"Quelle mer borde la côte sud de la France ?",r:"Méditerranée"},
+{q:"Combien de zéros dans un milliard ?",r:"9"},
+{q:"Combien de zéros dans un million ?",r:"6"},
+{q:"Quel est le plus petit pays du monde ?",r:"Vatican"},
+{q:"Quel est le plus grand pays du monde ?",r:"Russie"},
+{q:"Quel est le pays du sushi ?",r:"Japon"},
+{q:"Quelle est la langue parlée en Égypte ?",r:"Arabe"},
+{q:"Quel fruit tombe de l’arbre sur Newton ?",r:"Pomme"},
+{q:"De quelle couleur est le sang ?",r:"Rouge"},
+{q:"Combien de saisons dans une année ?",r:"4"},
+{q:"Combien de jours dans une semaine ?",r:"7"},
+{q:"Combien d’heures dans une journée ?",r:"24"},
+{q:"Quelle est la capitale de la Belgique ?",r:"Bruxelles"},
+{q:"Quelle est la capitale du Portugal ?",r:"Lisbonne"},
+{q:"Quelle est la capitale de la Suisse ?",r:"Berne"},
+{q:"Quelle est la capitale de la Grèce ?",r:"Athènes"},
+{q:"Combien de cordes a une guitare classique ?",r:"6"},
+{q:"Combien de cordes a un violon ?",r:"4"},
+{q:"Quel gaz respirons-nous pour vivre ?",r:"Oxygène"},
+{q:"Quel organe pompe le sang ?",r:"Cœur"},
+{q:"Combien de doigts sur une main ?",r:"5"},
+{q:"Combien de doigts sur les deux mains ?",r:"10"},
+{q:"Combien de côtés a un triangle ?",r:"3"},
+{q:"Quelle couleur obtient-on en mélangeant bleu et jaune ?",r:"Vert"},
+{q:"Quel animal miaule ?",r:"Chat"},
+{q:"Quel animal aboie ?",r:"Chien"},
+{q:"Quel animal pond des œufs ?",r:"Poule"},
+{q:"Quelle est la première lettre de l’alphabet ?",r:"A"},
+{q:"Quelle est la dernière lettre de l’alphabet ?",r:"Z"},
+{q:"Quelle est la capitale des États-Unis ?",r:"Washington"},
+{q:"Qui a écrit Les Misérables ?",r:"Victor Hugo"},
+{q:"Quel métal attire les aimants ?",r:"Fer"},
+{q:"Quelle est la planète bleue ?",r:"Terre"},
+{q:"Quel est le plus long fleuve du monde ?",r:"Nil"},
+{q:"Quel instrument a des touches noires et blanches ?",r:"Piano"},
+{q:"Quel sport se joue à Roland Garros ?",r:"Tennis"},
+{q:"Quel sport se joue avec des clubs et une balle blanche ?",r:"Golf"},
+{q:"Quelle fête célèbre la naissance de Jésus ?",r:"Noël"},
+{q:"Quelle fête célèbre les morts ?",r:"Toussaint"},
+{q:"Quel mois vient après juin ?",r:"Juillet"},
+{q:"Quel mois vient avant mars ?",r:"Février"},
+{q:"Quel est le plus grand désert du monde ?",r:"Sahara"},
+{q:"Combien de jours en février (non bissextile) ?",r:"28"},
+{q:"Combien de jours en février (année bissextile) ?",r:"29"},
+{q:"Quel animal donne le lait ?",r:"Vache"},
+{q:"De quel animal vient le miel ?",r:"Abeille"},
+{q:"Quel est l'instrument du chef d'orchestre ?",r:"Baguette"},
+{q:"Combien de côtés a un hexagone ?",r:"6"},
+{q:"Combien de côtés a un octogone ?",r:"8"},
+{q:"Qui a marché le premier sur la Lune ?",r:"Neil Armstrong"},
+{q:"Quelle planète est la plus grande ?",r:"Jupiter"},
+{q:"Quel est le pays du Taj Mahal ?",r:"Inde"},
+{q:"Quelle est la langue parlée au Mexique ?",r:"Espagnol"},
+{q:"Quel est le plus grand organe du corps humain ?",r:"Peau"},
+{q:"Quel animal est connu pour son long cou ?",r:"Girafe"},
+{q:"Quel oiseau ne vole pas mais court vite ?",r:"Autruche"},
+{q:"Quel insecte produit la soie ?",r:"Ver à soie"},
+{q:"Quel gaz fait gonfler les ballons ?",r:"Hélium"},
+{q:"Quelle étoile éclaire la Terre ?",r:"Soleil"}
+{q:"Capitale de l’Argentine ?",r:"Buenos Aires"},
+{q:"Capitale du Maroc ?",r:"Rabat"},
+{q:"Capitale de l’Algérie ?",r:"Alger"},
+{q:"Capitale de la Tunisie ?",r:"Tunis"},
+{q:"Capitale de la Turquie ?",r:"Ankara"},
+{q:"Capitale de la Russie ?",r:"Moscou"},
+{q:"Capitale de la Norvège ?",r:"Oslo"},
+{q:"Capitale de la Suède ?",r:"Stockholm"},
+{q:"Capitale de la Finlande ?",r:"Helsinki"},
+{q:"Capitale du Danemark ?",r:"Copenhague"},
+{q:"Capitale de la Pologne ?",r:"Varsovie"},
+{q:"Capitale de l’Autriche ?",r:"Vienne"},
+{q:"Capitale de la Hongrie ?",r:"Budapest"},
+{q:"Capitale de la Roumanie ?",r:"Bucarest"},
+{q:"Capitale du Chili ?",r:"Santiago"},
+{q:"Capitale du Pérou ?",r:"Lima"},
+{q:"Capitale du Mexique ?",r:"Mexico"},
+{q:"Capitale du Canada ?",r:"Ottawa"},
+{q:"Capitale des États-Unis ?",r:"Washington"},
+{q:"Capitale de l’Inde ?",r:"New Delhi"},
+{q:"Capitale du Pakistan ?",r:"Islamabad"},
+{q:"Capitale de la Chine ?",r:"Pékin"},
+{q:"Capitale de la Corée du Sud ?",r:"Séoul"},
+{q:"Capitale de l’Australie ?",r:"Canberra"},
+{q:"Capitale de la Nouvelle-Zélande ?",r:"Wellington"},
+{q:"Capitale de l’Égypte ?",r:"Le Caire"},
+{q:"Capitale du Nigéria ?",r:"Abuja"},
+{q:"Capitale de l’Afrique du Sud ?",r:"Pretoria"},
+{q:"Capitale du Sénégal ?",r:"Dakar"},
+{q:"Capitale du Portugal ?",r:"Lisbonne"},
+{q:"Capitale de la Belgique ?",r:"Bruxelles"},
+{q:"Capitale des Pays-Bas ?",r:"Amsterdam"},
+{q:"Capitale du Luxembourg ?",r:"Luxembourg"},
+{q:"Capitale de la Suisse ?",r:"Berne"},
+{q:"Capitale de la Grèce ?",r:"Athènes"},
+{q:"Capitale de la Croatie ?",r:"Zagreb"},
+{q:"Capitale de l’Islande ?",r:"Reykjavik"},
+{q:"Capitale de Cuba ?",r:"La Havane"},
+{q:"Capitale du Vietnam ?",r:"Hanoï"},
+{q:"Capitale de la Thaïlande ?",r:"Bangkok"},
+{q:"Capitale de l’Indonésie ?",r:"Jakarta"},
+{q:"Capitale de la Malaisie ?",r:"Kuala Lumpur"},
+{q:"Capitale du Qatar ?",r:"Doha"},
+{q:"Capitale de l’Arabie saoudite ?",r:"Riyad"},
+{q:"Capitale des Émirats arabes unis ?",r:"Abou Dabi"},
+{q:"Capitale d’Israël ?",r:"Jérusalem"},
+{q:"Capitale du Liban ?",r:"Beyrouth"},
+{q:"Capitale de l’Iran ?",r:"Téhéran"},
+{q:"Capitale du Kenya ?",r:"Nairobi"},
+{q:"Capitale de Madagascar ?",r:"Antananarivo"},
+{q:"Capitale de l’Éthiopie ?",r:"Addis-Abeba"},
+{q:"Qui a écrit 'Le Petit Prince' ?",r:"Antoine de Saint-Exupéry"},
+{q:"Qui a découvert la pénicilline ?",r:"Alexander Fleming"},
+{q:"Qui a inventé l’imprimerie ?",r:"Gutenberg"},
+{q:"Qui a peint 'La Nuit étoilée' ?",r:"Vincent van Gogh"},
+{q:"Qui a fondé Facebook ?",r:"Mark Zuckerberg"},
+{q:"Qui a fondé Microsoft ?",r:"Bill Gates"},
+{q:"Qui a fondé Tesla ?",r:"Elon Musk"},
+{q:"Qui a fondé Amazon ?",r:"Jeff Bezos"},
+{q:"Qui a écrit 'Harry Potter' ?",r:"J. K. Rowling"},
+{q:"Qui a écrit 'Roméo et Juliette' ?",r:"William Shakespeare"},
+{q:"Qui a inventé le téléphone ?",r:"Alexander Graham Bell"},
+{q:"Qui a inventé l’avion ?",r:"Les frères Wright"},
+{q:"Qui a inventé la radio ?",r:"Marconi"},
+{q:"Qui a créé Mickey Mouse ?",r:"Walt Disney"},
+{q:"Qui a écrit 'Les Fables' ?",r:"La Fontaine"},
+{q:"Qui a écrit 'Candide' ?",r:"Voltaire"},
+{q:"Qui a été le premier président de la Ve République ?",r:"Charles de Gaulle"},
+{q:"En quelle année a eu lieu la chute du mur de Berlin ?",r:"1989"},
+{q:"En quelle année a eu lieu la Première Guerre mondiale ?",r:"1914"},
+{q:"En quelle année a eu lieu la Seconde Guerre mondiale ?",r:"1939"},
+{q:"En quelle année l’homme a marché sur la Lune ?",r:"1969"},
+{q:"Combien d’années dure un mandat présidentiel en France ?",r:"5"},
+{q:"Combien de tours y a-t-il dans une élection présidentielle en France ?",r:"2"},
+{q:"Combien d’étoiles sur le drapeau des États-Unis ?",r:"50"},
+{q:"Combien de pays dans l’Union européenne ?",r:"27"},
+{q:"En quelle année l’euro a été créé ?",r:"1999"},
+{q:"Combien de pays utilisent l’euro ?",r:"20"},
+{q:"Quel roi de France a été guillotiné ?",r:"Louis XVI"},
+{q:"Qui était Napoléon Bonaparte ?",r:"Empereur des Français"},
+{q:"Quelle est la devise de la France ?",r:"Liberté, Égalité, Fraternité"},
+{q:"Combien de planètes dans le système solaire ?",r:"8"},
+{q:"Quelle est la plus petite planète du système solaire ?",r:"Mercure"},
+{q:"Quelle planète est connue pour ses anneaux ?",r:"Saturne"},
+{q:"Quel est le gaz le plus abondant dans l’atmosphère ?",r:"Azote"},
+{q:"Quel est l’os le plus long du corps humain ?",r:"Fémur"},
+{q:"Quel organe filtre le sang ?",r:"Rein"},
+{q:"Quel organe sert à respirer ?",r:"Poumons"},
+{q:"Quel est l’astre autour duquel la Terre tourne ?",r:"Soleil"},
+{q:"Quel est le satellite naturel de la Terre ?",r:"Lune"},
+{q:"Quelle est la température de congélation de l’eau ?",r:"0"},
+{q:"Quelle est la température d’ébullition de l’eau ?",r:"100"},
+{q:"Quel animal est un mammifère marin ?",r:"Dauphin"},
+{q:"Quel animal vit dans la savane et a une trompe ?",r:"Éléphant"},
+{q:"Quel animal produit du miel ?",r:"Abeille"},
+{q:"Quel animal a une coquille ?",r:"Escargot"},
+{q:"Quel oiseau est symbole de la paix ?",r:"Colombe"},
+{q:"Quel métal est liquide à température ambiante ?",r:"Mercure"},
+{q:"Quelle est la planète la plus chaude ?",r:"Vénus"},
+{q:"Quelle planète a une grande tache rouge ?",r:"Jupiter"},
+{q:"Quelle est la plus grande forêt du monde ?",r:"Amazonie"},
+{q:"Combien de joueurs dans une équipe de rugby ?",r:"15"},
+{q:"Combien de joueurs sur un terrain de volley ?",r:"6"},
+{q:"Combien de trous sur un parcours de golf standard ?",r:"18"},
+{q:"Combien de joueurs dans une équipe de handball ?",r:"7"},
+{q:"Quel pays a remporté la Coupe du Monde 2018 ?",r:"France"},
+{q:"Quel pays a remporté la Coupe du Monde 2022 ?",r:"Argentine"},
+{q:"Combien de médailles d’or a remporté Usain Bolt ?",r:"8"},
+{q:"Quel sport pratique Rafael Nadal ?",r:"Tennis"},
+{q:"Quel sport pratique Michael Phelps ?",r:"Natation"},
+{q:"Quel sport pratique Tony Parker ?",r:"Basketball"},
+{q:"Quel sport pratique Zinedine Zidane ?",r:"Football"},
+{q:"Quel sport se joue à Wimbledon ?",r:"Tennis"},
+{q:"Quel sport se joue avec un volant ?",r:"Badminton"},
+{q:"Quel sport utilise une planche et des vagues ?",r:"Surf"},
+{q:"Quel sport consiste à lancer un javelot ?",r:"Athlétisme"},
+{q:"Quel sport se joue sur la glace avec une crosse ?",r:"Hockey"},
+{q:"Qui chante 'Thriller' ?",r:"Michael Jackson"},
+{q:"Qui chante 'Shape of You' ?",r:"Ed Sheeran"},
+{q:"Qui chante 'Hello' ?",r:"Adele"},
+{q:"Quel groupe a chanté 'Bohemian Rhapsody' ?",r:"Queen"},
+{q:"Quel groupe a chanté 'Imagine' ?",r:"John Lennon"},
+{q:"Quel chanteur français a écrit 'Ne me quitte pas' ?",r:"Jacques Brel"},
+{q:"Qui a peint 'Guernica' ?",r:"Pablo Picasso"},
+{q:"Qui a peint 'Les Tournesols' ?",r:"Van Gogh"},
+{q:"Qui a réalisé le film 'Titanic' ?",r:"James Cameron"},
+{q:"Qui a réalisé 'Avatar' ?",r:"James Cameron"},
+{q:"Qui a réalisé 'Inception' ?",r:"Christopher Nolan"},
+{q:"Qui a créé le personnage d’Harry Potter ?",r:"J. K. Rowling"},
+{q:"Quel acteur joue Iron Man ?",r:"Robert Downey Jr"},
+{q:"Quel acteur joue Jack Sparrow ?",r:"Johnny Depp"},
+{q:"Quel acteur joue James Bond ?",r:"Daniel Craig"},
+{q:"Quel est le nom du robot doré dans Star Wars ?",r:"C-3PO"},
+{q:"Quel est le nom du petit robot rond blanc et orange dans Star Wars ?",r:"BB-8"},
+{q:"Quel super-héros vient de Gotham City ?",r:"Batman"},
+{q:"Quel super-héros est surnommé 'l’homme-araignée' ?",r:"Spider-Man"},
+{q:"Quel super-héros est originaire de Krypton ?",r:"Superman"},
+{q:"Quel Avenger utilise un marteau ?",r:"Thor"},
+{q:"Quel Avenger porte un bouclier ?",r:"Captain America"},
+{q:"Quel Pokémon est jaune et a des éclairs ?",r:"Pikachu"},
+  ];
+  let score=0,index=0;
+  gameArea.innerHTML=`<h2>💡 Quiz</h2>
+  <p>Niveau : 
+    <select id='nivQuiz'><option>facile</option><option selected>moyen</option><option>difficile</option></select>
+  </p>
+  <div id='quizZone'></div>`;
+  const zone=document.getElementById("quizZone");
+
+  function showQ(){
+    if(index>=base.length){
+      playSound(soundWin);
+      totalScore+=score;saveScore();
+      zone.innerHTML=`<h3>Score : ${score}/${base.length}</h3>`;
+      return;
+    }
+    const q=base[index];
+    zone.innerHTML=`<p>${q.q}</p><input id='rep'><br><br><button onclick='validerQuiz()'>Valider</button><p id='msg'></p>`;
+  }
+  window.validerQuiz=()=>{
+    const val=document.getElementById("rep").value.trim().toLowerCase();
+    const correct=base[index].r.toLowerCase();
+    if(val===correct){score++;playSound(soundGood);
+      document.getElementById("msg").textContent="✅ Bonne réponse !";
+    }else{playSound(soundBad);
+      document.getElementById("msg").textContent="❌ Réponse : "+base[index].r;
+    }
+    index++;
+    setTimeout(showQ,800);
+  };
+  showQ();
+}
+
+// === MEMORY ===
+function memoryGame(){
+  const niveaux={facile:3,moyen:4,difficile:6};
+  let taille=4;
+  gameArea.innerHTML=`
+  <h2>🧩 Memory</h2>
+  <label>Niveau : 
+    <select id='nivMem'><option>facile</option><option selected>moyen</option><option>difficile</option></select>
+  </label>
+  <div id='grille'></div>`;
+  const grid=document.getElementById("grille");
+  const emojis=['🍎','🍌','🍒','🍇','🍊','🥝','🍉','🍋','🍍','🥥','🍑','🍐'];
+  function init(){
+    grid.innerHTML="";
+    taille=niveaux[document.getElementById("nivMem").value];
+    const nb=(taille*taille)/2;
+    const values=emojis.slice(0,nb).flatMap(e=>[e,e]).sort(()=>Math.random()-.5);
+    grid.style.display="grid";
+    grid.style.gridTemplateColumns=`repeat(${taille},1fr)`;
+    grid.style.gap="10px";
+    let first=null,lock=false,trouve=0;
+    values.forEach(v=>{
+      const card=document.createElement("button");
+      card.textContent="❓";card.style.fontSize="22px";
+      card.onclick=()=>{
+        if(lock||card.disabled)return;
+        playSound(soundClick);
+        card.textContent=v;
+        if(!first)first={v,card};
+        else{
+          lock=true;
+          if(first.v===v){
+            playSound(soundGood);
+            first.card.disabled=card.disabled=true;
+            trouve++;
+            if(trouve===nb){
+              playSound(soundWin);totalScore+=10;saveScore();
+              setTimeout(()=>alert("Bravo !"),200);
+            }
+            first=null;lock=false;
+          }else{
+            playSound(soundBad);
+            setTimeout(()=>{
+              first.card.textContent=card.textContent="❓";
+              first=null;lock=false;
+            },600);
+          }
+        }
+      };
+      grid.appendChild(card);
+    });
+  }
+  document.getElementById("nivMem").onchange=init;
+  init();
+}
+
+// === CALCUL MENTAL ===
+function calculGame(){
+  gameArea.innerHTML=`<h2>🔢 Calcul mental</h2>
+  <label>Niveau :
+    <select id='nivCalc'><option>facile</option><option selected>moyen</option><option>difficile</option></select>
+  </label>
+  <p id='question'></p><input id='repCalc'><br><br><button onclick='validerCalc()'>Valider</button><p id='info'></p>`;
+  let score=0,a,b,op,result;
+  function nouveau(){
+    const n=document.getElementById("nivCalc").value;
+    if(n=="facile"){a=r(1,10);b=r(1,10);op="+";result=a+b;}
+    else if(n=="moyen"){a=r(2,10);b=r(2,10);op="×";result=a*b;}
+    else{a=r(2,10);b=r(1,10);op="÷";result=(a*b)/a;}
+    document.getElementById("question").textContent=`${a} ${op} ${b} = ?`;
+  }
+  window.validerCalc=()=>{
+    const v=Number(document.getElementById("repCalc").value);
+    if(v===result){playSound(soundGood);score++;totalScore++;saveScore();
+      document.getElementById("info").textContent="✅ Correct";
+    }else{playSound(soundBad);
+      document.getElementById("info").textContent="❌ Réponse : "+result;
+    }
+    setTimeout(()=>{document.getElementById("repCalc").value="";nouveau();},800);
+  };
+  function r(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+  nouveau();
+}
+// === SNAKE ===
+function snakeGame(){
+  gameArea.innerHTML="<h2>🐍 Snake</h2><canvas id='can' width='200' height='200'></canvas><p id='scoreS'>Score : 0</p>";
+  const ctx=document.getElementById("can").getContext("2d");
+  let s=[{x:10,y:10}], f={x:5,y:5}, dir="RIGHT", score=0;
+  document.onkeydown=e=>{
+    if(e.key=="ArrowUp"&&dir!="DOWN")dir="UP";
+    if(e.key=="ArrowDown"&&dir!="UP")dir="DOWN";
+    if(e.key=="ArrowLeft"&&dir!="RIGHT")dir="LEFT";
+    if(e.key=="ArrowRight"&&dir!="LEFT")dir="RIGHT";
+  };
+  function loop(){
+    const h={...s[0]};
+    if(dir=="UP")h.y--; if(dir=="DOWN")h.y++; if(dir=="LEFT")h.x--; if(dir=="RIGHT")h.x++;
+    s.unshift(h);
+    if(h.x==f.x&&h.y==f.y){
+      playSound(soundGood);score++;totalScore++;saveScore();
+      f={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};
+    }else s.pop();
+    ctx.fillStyle="#f1f1f1";ctx.fillRect(0,0,200,200);
+    ctx.fillStyle="#333";s.forEach(p=>ctx.fillRect(p.x*10,p.y*10,10,10));
+    ctx.fillStyle="red";ctx.fillRect(f.x*10,f.y*10,10,10);
+    document.getElementById("scoreS").textContent="Score : "+score;
+    if(h.x<0||h.y<0||h.x>19||h.y>19||s.slice(1).some(p=>p.x==h.x&&p.y==h.y)){
+      playSound(soundBad);alert("Perdu ! Score : "+score);closeModal();return;
+    }
+    setTimeout(loop,120-Math.min(score*2,60));
+  }
+  loop();
+}
+
+// === PIERRE FEUILLE CISEAUX ===
+function pfcGame(){
+  const choix=["Pierre","Feuille","Ciseaux"];
+  let score=0;
+  gameArea.innerHTML=`<h2>🎲 Pierre-Feuille-Ciseaux</h2>
+  <p>Choisis ton coup :</p>
+  <div>${choix.map(c=>`<button onclick='pfcPlay("${c}")'>${c}</button>`).join(" ")}</div>
+  <p id='resPFC'></p><p id='scorePFC'>Score : 0</p>`;
+  window.pfcPlay=(u)=>{
+    const a=choix[Math.floor(Math.random()*3)];
+    let res="Égalité";
+    if(u==="Pierre"&&a==="Ciseaux"||u==="Feuille"&&a==="Pierre"||u==="Ciseaux"&&a==="Feuille"){
+      res="Gagné";score++;totalScore++;saveScore();playSound(soundGood);
+    }else if(u!==a){res="Perdu";playSound(soundBad);}
+    else playSound(soundClick);
+    document.getElementById("resPFC").textContent=`Toi : ${u} | IA : ${a} → ${res}`;
+    document.getElementById("scorePFC").textContent="Score : "+score;
+  };
+}
+
+// === MOT MYSTÈRE (Cémantix simplifié amélioré) ===
+function cemantixGame(){
+  const mots=getDictionnaire();
+  const secret=mots[Math.floor(Math.random()*mots.length)];
+  const themes={
+    nature:["arbre","fleur","plante","forêt","feuille","mer","montagne","rivière","soleil"],
+    objet:["chaise","lampe","table","voiture","clé","livre","ordinateur","bouteille"],
+    humain:["homme","femme","enfant","ami","roi","professeur","docteur","bébé"],
+    lieu:["ville","école","maison","route","campagne","hôpital","bureau","plage"]
+  };
+  let theme="autre";
+  for(const [k,v]of Object.entries(themes))if(v.includes(secret))theme=k;
+  gameArea.innerHTML=`
+    <h2>🧠 Mot mystère</h2>
+    <p>Devine le mot secret !</p>
+    <input id='guess'><br><br>
+    <button onclick='testMotMystere("${secret}","${theme}")'>Essayer</button>
+    <p id='hint'></p>`;
+}
+function testMotMystere(secret,theme){
+  const val=document.getElementById("guess").value.toLowerCase();
+  const hint=document.getElementById("hint");
+  if(!val)return;
+  if(val===secret){
+    playSound(soundWin);
+    totalScore+=10;saveScore();
+    hint.innerHTML=`✅ Bravo ! Le mot était <b>${secret}</b>.`;
+    return;
+  }
+  // Calcul d'indice (lettre commune + longueur)
+  let communes=[...val].filter(c=>secret.includes(c)).length;
+  let proximite=Math.min(100,Math.round((communes/secret.length)*100));
+  let etat="🧊 Froid";
+  if(proximite>70)etat="🔥 Très chaud";
+  else if(proximite>40)etat="🌤️ Tiède";
+  hint.innerHTML=`Indice de sens : <b>${theme}</b> — ${etat} (${proximite}%)`;
+  playSound(soundClick);
+}
+
+// === AJOUTER UN MOT ===
+function ajouterMotUI(){
+  gameArea.innerHTML=`<h2>➕ Ajouter un mot</h2>
+  <input id='newword' placeholder='Nouveau mot'><br><br>
+  <button onclick='ajouterMotAction()'>Ajouter</button>`;
+}
+function ajouterMotAction(){
+  const mot=document.getElementById("newword").value.trim().toLowerCase();
+  if(mot){
+    ajouterMotLocal(mot);
+    playSound(soundGood);
+    alert("Mot ajouté !");
+    closeModal();
+  }
+}
+// === SCORE GLOBAL & UTILITAIRES ===
+function saveScore(){
+  localStorage.setItem("scoreGlobal",totalScore);
+  document.getElementById("totalScore").textContent=totalScore;
+}
+
+// --- Fonction aléatoire utilitaire ---
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+
+// --- Fermer les modales au clic dehors ---
+window.onclick=e=>{
+  if(e.target===modal)closeModal();
+  if(e.target===document.getElementById("settingsModal"))closeSettings();
+};
+
+// --- Bonus visuel : petite animation du score global ---
+const scoreElem=document.getElementById("totalScore");
+let prevScore=totalScore;
+setInterval(()=>{
+  if(totalScore>prevScore){
+    scoreElem.style.transform="scale(1.3)";
+    scoreElem.style.transition="transform .2s";
+    setTimeout(()=>scoreElem.style.transform="scale(1)",200);
+    prevScore=totalScore;
+  }
+},500);
+
+// --- Animation de clic sur les boutons ---
+document.querySelectorAll(".btn").forEach(b=>{
+  b.addEventListener("click",()=>{
+    b.style.transform="scale(0.95)";
+    setTimeout(()=>b.style.transform="scale(1)",150);
+  });
+});
+
+</script>
+</body>
+</html>
